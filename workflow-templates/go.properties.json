@@ -1,0 +1,7 @@
+{
+  "name": "Go Tests",
+  "description": "Check the repository's Go modules on pushes to the default branch: a Taskfile's ci task, or go mod verify, tidiness, gofmt, go vet, go build, go test and golangci-lint.",
+  "iconName": "octicon package",
+  "categories": ["Continuous integration", "Go"],
+  "filePatterns": ["^go\\.(mod|work)$"]
+}
