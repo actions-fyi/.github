@@ -1,0 +1,7 @@
+{
+  "name": "Go Fix",
+  "description": "Fix pull requests with go mod tidy, golangci-lint run --fix and golangci-lint fmt, or a Taskfile's fix task, and let autofix.ci commit the result. Needs the autofix.ci GitHub App.",
+  "iconName": "octicon tools",
+  "categories": ["Continuous integration", "Go"],
+  "filePatterns": ["^go\\.(mod|work)$"]
+}
