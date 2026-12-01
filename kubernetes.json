@@ -1,0 +1,12 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Group the Kubernetes Go libraries into one update. Opt in with \"github>actions-fyi/.github:kubernetes\"; add repo-specific Kubernetes pins, such as kubectl or the kind node image, to groupName \"kubernetes\" locally",
+  "packageRules": [
+    {
+      "description": "Kubernetes libraries move together. group:monorepos only covers the kubernetes/kubernetes staging modules: k8s.io/client-go and sigs.k8s.io/* arrive separately. With the 0.x rule of the default preset, a new Kubernetes minor release waits for review; patch releases merge automatically",
+      "matchDatasources": ["go"],
+      "matchPackageNames": ["k8s.io/**", "sigs.k8s.io/**"],
+      "groupName": "kubernetes"
+    }
+  ]
+}
