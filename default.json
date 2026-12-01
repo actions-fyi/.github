@@ -12,11 +12,29 @@
   ],
   "labels": ["dependencies", "maintenance"],
   "gitIgnoredAuthors": ["157150467+octo-sts[bot]@users.noreply.github.com"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "ko base images in .ko.yaml: defaultBaseImage, and the baseImageOverrides entries, which need a registry host with a dot so other keys aren't caught. config:best-practices pins their digests",
+      "managerFilePatterns": ["/(^|/)\\.ko\\.ya?ml$/"],
+      "matchStrings": [
+        "(?:^|\\n)defaultBaseImage:[ \\t]*[\"']?(?<depName>[a-z0-9.-]+(?::\\d+/[a-z0-9._-]+)?(?:/[a-z0-9._-]+)*)(?::(?<currentValue>[\\w.-]+))?(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?",
+        "\\n[ \\t]+[\\w./-]+:[ \\t]*[\"']?(?<depName>[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::\\d+)?(?:/[a-z0-9._-]+)+)(?::(?<currentValue>[\\w.-]+))?(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
   "packageRules": [
     {
       "description": "Merge non-major updates automatically once required checks pass. Digest updates aren't merged automatically: the same version with new content means a moved tag, a rebuilt image or a new commit on a tracked branch, none of which went through a release",
       "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest"],
       "automerge": true
+    },
+    {
+      "description": "A 0.x minor release may break the API (semver item 4), so it isn't merged automatically. Many Go modules stay on v0.x for good, such as k8s.io/*, where a minor update is a new Kubernetes release",
+      "matchCurrentVersion": "/^v?0\\./",
+      "matchUpdateTypes": ["minor"],
+      "automerge": false
     },
     {
       "description": "Wait a day after a release before raising the update. Overrides the 3 days config:best-practices sets for npm. Pins, replacements, lock file maintenance and other update types without a new release are left out, as security:minimumReleaseAgeNpm does",
@@ -46,6 +64,20 @@
       "matchDepTypes": ["workflow"],
       "matchPackageNames": ["actions-fyi/*"],
       "pinDigests": false
+    },
+    {
+      "description": "Don't update a stable dependency to a prerelease; one already on a prerelease may keep moving. A guard behind ignoreUnstable, which counts a Go pseudo-version as unstable: google.golang.org/protobuf v1.36.13-0.2026... went to v1.37.0-rc.1. Rules below that set allowedVersions replace this one",
+      "matchCurrentVersion": "!/-(alpha|beta|rc|pre|preview)[.\\d]*$/",
+      "allowedVersions": "!/-(alpha|beta|rc|pre|preview)[.\\d]*$/"
+    },
+    {
+      "description": "The go directive is the module's minimum Go version for its users: offer raising it, which Renovate otherwise never does, but only when approved on the Dependency Dashboard. Its own branch, so the toolchain directive, which shares the depName go, still updates and merges as usual",
+      "matchManagers": ["gomod"],
+      "matchDepTypes": ["golang"],
+      "rangeStrategy": "bump",
+      "dependencyDashboardApproval": true,
+      "branchTopic": "go-directive",
+      "commitMessageTopic": "go directive"
     },
     {
       "description": "zizmor-action only installs the zizmor versions it ships a lock for, so update both together",
