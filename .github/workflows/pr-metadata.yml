@@ -1,8 +1,6 @@
 name: PR Metadata
 # Lint Metadata is the org ruleset workflow that checks the title. Its runs on pull requests start
 # this listener, which runs with the secrets and a write token, for fork pull requests too.
-# "Check Metadata" is the old name. It stays until the org ruleset workflow of
-# actions-fyi/ruleset-workflows is renamed; after that it can be removed.
 on:
   workflow_run:
     workflows: ["Lint Metadata"]
