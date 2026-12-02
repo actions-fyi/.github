@@ -96,13 +96,18 @@
       "automerge": false
     },
     {
+      "description": "Dependency updates get chore(deps), whatever the dependency type. Overrides :semanticPrefixFixDepsChoreOthers of config:recommended, which gives fix to the types a published package passes on to its users, such as npm dependencies and Go require but not Go indirect or Docker images. Nothing here releases on commit types. A rule rather than ignorePresets: a repo's own ignorePresets would replace this preset's and bring the rule back",
+      "matchPackageNames": ["*"],
+      "semanticCommitType": "chore"
+    },
+    {
       "description": "Updates that fix a known vulnerability get fix(security), unless the rules below give them build or ci: a vulnerable dev dependency or workflow tool doesn't reach users. Not set in vulnerabilityAlerts, which Renovate applies over every package rule, so its type couldn't depend on them. Renovate sets isVulnerabilityAlert at the end of the first pass over the package rules and runs them again before it writes the commit message",
       "matchJsonata": ["isVulnerabilityAlert = true"],
       "semanticCommitType": "fix",
       "semanticCommitScope": "security"
     },
     {
-      "description": "Development dependencies get build(deps): they change the tools that build and test the project, not what it ships. config:recommended otherwise gives them chore. Go has no such dependency type: a module required only for a tool directive is a require line like any other",
+      "description": "Development dependencies get build(deps): they change the tools that build and test the project, not what it ships. Go has no such dependency type: a module required only for a tool directive is a require line like any other",
       "matchDepTypes": [
         "devDependencies",
         "dev-dependencies",
