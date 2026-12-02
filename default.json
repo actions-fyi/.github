@@ -12,6 +12,11 @@
   ],
   "labels": ["dependencies", "maintenance"],
   "gitIgnoredAuthors": ["157150467+octo-sts[bot]@users.noreply.github.com"],
+  "vulnerabilityAlerts": {
+    "description": "Updates that fix a known vulnerability get fix(security), whatever the type of the dependency. Renovate applies this config last, over every package rule",
+    "semanticCommitType": "fix",
+    "semanticCommitScope": "security"
+  },
   "customManagers": [
     {
       "customType": "regex",
@@ -96,8 +101,22 @@
       "automerge": false
     },
     {
-      "description": "Updates in workflows also get the workflows label",
+      "description": "Development dependencies get build(deps): they change the tools that build and test the project, not what it ships. :semanticCommits otherwise gives them chore. Go has no such dependency type: a module required only for a tool directive is a require line like any other",
+      "matchDepTypes": [
+        "devDependencies",
+        "dev-dependencies",
+        "dev_dependencies",
+        "dev-packages",
+        "require-dev",
+        "tool.pdm.dev-dependencies",
+        "tool.uv.dev-dependencies"
+      ],
+      "semanticCommitType": "build"
+    },
+    {
+      "description": "Updates in workflows get ci(deps) and the workflows label: actions, reusable workflows, images and tool versions that only CI runs. An action's own action.yml is what its users run, so it keeps the default type",
       "matchFileNames": [".github/workflows/**", "workflow-templates/**"],
+      "semanticCommitType": "ci",
       "addLabels": ["workflows"]
     }
   ]
