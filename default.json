@@ -101,7 +101,7 @@
       "automerge": false
     },
     {
-      "description": "Development dependencies get build(deps): they change the tools that build and test the project, not what it ships. :semanticCommits otherwise gives them chore. Go has no such dependency type: a module required only for a tool directive is a require line like any other",
+      "description": "Development dependencies get build(deps): they change the tools that build and test the project, not what it ships. config:recommended otherwise gives them chore. Go has no such dependency type: a module required only for a tool directive is a require line like any other",
       "matchDepTypes": [
         "devDependencies",
         "dev-dependencies",
