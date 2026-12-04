@@ -1,0 +1,7 @@
+{
+  "name": "Go Release",
+  "description": "Draft the release of a v* tag: check the tag, build, attest and attach the binaries and the image, and leave the draft for the release manager to publish.",
+  "iconName": "octicon package",
+  "categories": ["Deployment", "Go"],
+  "filePatterns": ["^go\\.mod$"]
+}
