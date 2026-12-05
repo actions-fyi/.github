@@ -1,0 +1,7 @@
+{
+  "name": "Distribute",
+  "description": "On a published release: verify its assets' attestations, tag its image, and announce the Go module to proxy.golang.org.",
+  "iconName": "octicon package",
+  "categories": ["Deployment", "Go"],
+  "filePatterns": ["^go\\.mod$"]
+}
