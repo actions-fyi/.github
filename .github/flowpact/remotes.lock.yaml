@@ -294,8 +294,8 @@ remotes:
         contents: read
         actions: read
         security-events: write
-  actions-fyi/shared-workflows/.github/workflows/_zizmor.yml@v5.6.1:
-    sha: 6ee3fd6725860382773a24dc87986c37491974ae
+  actions-fyi/shared-workflows/.github/workflows/_zizmor.yml@v5.7.0:
+    sha: 1d75f17e853a42febd1544e221e240e9e75388f1
     kind: workflow
     inputs:
       zizmor-version:
