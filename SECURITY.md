@@ -69,7 +69,9 @@ actions-fyi releases <releases@actions.fyi>
 ```
 
 The public key is [`KEYS.asc`](https://github.com/actions-fyi/.github/blob/main/KEYS.asc)
-in the organization's `.github` repository. To verify a download, import the
+in the organization's `.github` repository, and on keys.openpgp.org:
+`gpg --keyserver hkps://keys.openpgp.org --recv-keys 104CFF17376EC4CDFC797E1A93C2981685216DBF`
+imports it instead of `KEYS.asc`. To verify a download, import the
 key, check its fingerprint against the one above, then check the signature and
 the sums in the directory that holds the release's assets:
 
