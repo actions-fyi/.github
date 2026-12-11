@@ -57,6 +57,31 @@ the fix you suggest.
   ask not to be.
 - If we decline the report, we tell you why.
 
+## Verifying Releases
+
+Releases that are signed carry a `<name>_<version>_SHA256SUMS` file and its
+detached signature, `<name>_<version>_SHA256SUMS.asc`. They are signed with the
+organization's release key:
+
+```
+104C FF17 376E C4CD FC79  7E1A 93C2 9816 8521 6DBF
+actions-fyi releases <releases@actions.fyi>
+```
+
+The public key is [`KEYS.asc`](https://github.com/actions-fyi/.github/blob/main/KEYS.asc)
+in the organization's `.github` repository. To verify a download, import the
+key, check its fingerprint against the one above, then check the signature and
+the sums in the directory that holds the release's assets:
+
+```sh
+gpg --import KEYS.asc
+gpg --verify <name>_<version>_SHA256SUMS.asc <name>_<version>_SHA256SUMS
+sha256sum --check --ignore-missing <name>_<version>_SHA256SUMS
+```
+
+`gpg --verify` must report a good signature from the fingerprint above, and
+`sha256sum` must print `OK` for every file you downloaded.
+
 ## Scope
 
 In scope is the code and configuration published in actions.fyi repositories.
