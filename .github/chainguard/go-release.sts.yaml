@@ -3,7 +3,7 @@ subject_pattern: repo:actions-fyi@352003038/[^:@]+@[0-9]+:ref:refs/tags/v.+
 claim_pattern:
   repository_owner_id: "352003038"
   ref: refs/tags/v.+
-  job_workflow_ref: actions-fyi/shared-workflows/\.github/workflows/_go-release\.ya?ml@refs/tags/v.*
+  job_workflow_ref: actions-fyi/shared-workflows/\.github/workflows/_(go-release|deb)\.ya?ml@refs/tags/v.*
 permissions:
   contents: write
 caller_repository: true
