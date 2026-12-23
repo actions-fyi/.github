@@ -1,0 +1,11 @@
+{
+  "name": "Helm Release",
+  "description": "On a published release: package the repository's Helm charts with the tag's version, push them to the GitHub Container Registry, and attest them.",
+  "iconName": "octicon package",
+  "categories": ["Deployment"],
+  "conditions": {
+    "repository_property": {
+      "include": [{ "name": "helm-charts", "property_values": ["true"] }]
+    }
+  }
+}
