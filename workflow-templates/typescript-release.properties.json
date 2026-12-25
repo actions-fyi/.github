@@ -1,0 +1,7 @@
+{
+  "name": "TypeScript Release",
+  "description": "Draft the release of a v* tag: check the tag, build, attest and attach the npm package, and leave the draft for the release manager to publish.",
+  "iconName": "octicon package",
+  "categories": ["Deployment", "JavaScript", "TypeScript"],
+  "filePatterns": ["^package\\.json$"]
+}

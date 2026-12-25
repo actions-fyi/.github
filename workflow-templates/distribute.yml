@@ -1,9 +1,14 @@
 name: Distribute
-# A workflow template of actions-fyi/.github: a repository that releases with go-release.yml adds
-# it from Actions > New workflow. When the release manager publishes a release, it verifies that
-# _go-release.yml built and attested every asset at the release's tag, then tags the image the
-# release names and announces the module to proxy.golang.org. The jobs live in _distribute.yml of
-# actions-fyi/shared-workflows; see there.
+# A workflow template of actions-fyi/.github: a repository that releases with go-release.yml or
+# typescript-release.yml adds it from Actions > New workflow. When the release manager publishes a
+# release, it verifies that the release workflow built and attested every asset at the release's
+# tag, then tags the image the release names, announces the Go module to proxy.golang.org, and
+# publishes the npm package. The jobs live in _distribute.yml of actions-fyi/shared-workflows; see
+# there.
+#
+# An npm package is published with npm's trusted publishing, without a token. Its trusted publisher
+# on npm names this file, distribute.yml, so the file must keep its name, and the environment
+# release, which must admit only v* tags and have required reviewers.
 #
 # apt in the custom property go-release-features, which org owners set, also publishes the
 # release's .deb assets to the org's apt repository at https://apt.actions.fyi, prereleases to its
@@ -18,15 +23,15 @@ on:
 permissions: {}
 
 jobs:
-  go:
-    name: Go
+  distribute:
+    name: Distribute
     # What the jobs of _distribute.yml declare; a called job can't get more.
     permissions:
       contents: read # Download the release's assets, and read go.mod
       attestations: read # Read the attestations
       packages: write # Tag the image
-      id-token: write # Request the OIDC tokens that OpenBao's release-signing and apt-repo roles check
-    uses: actions-fyi/shared-workflows/.github/workflows/_distribute.yml@v12.3.1
+      id-token: write # Request the OIDC tokens that OpenBao's roles and npm check
+    uses: actions-fyi/shared-workflows/.github/workflows/_distribute.yml@v12.4.0
     secrets:
       CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
       CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
