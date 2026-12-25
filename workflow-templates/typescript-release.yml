@@ -29,4 +29,4 @@ jobs:
       contents: read # Check the repository out, and compare the tag with the default branch
       id-token: write # Exchange for the Octo STS token that writes the draft; sign the attestation
       attestations: write # Store the attestation
-    uses: actions-fyi/shared-workflows/.github/workflows/_typescript-release.yml@v12.4.0
+    uses: actions-fyi/shared-workflows/.github/workflows/_typescript-release.yml@v13.0.0
