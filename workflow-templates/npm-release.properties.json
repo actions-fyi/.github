@@ -1,0 +1,7 @@
+{
+  "name": "npm Release",
+  "description": "On a published release: build the repository's npm package with the tag's version, and publish it to npm with provenance.",
+  "iconName": "octicon package",
+  "categories": ["Deployment", "JavaScript", "TypeScript"],
+  "filePatterns": ["^package\\.json$"]
+}

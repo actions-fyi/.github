@@ -1,7 +1,7 @@
 {
   "name": "Distribute",
-  "description": "On a published release: verify its assets' attestations, tag its image, announce the Go module to proxy.golang.org, and publish the npm package.",
+  "description": "On a published release: verify its assets' attestations, tag its image, and announce the Go module to proxy.golang.org.",
   "iconName": "octicon package",
-  "categories": ["Deployment", "Go", "TypeScript"],
-  "filePatterns": ["^go\\.mod$", "^package\\.json$"]
+  "categories": ["Deployment", "Go"],
+  "filePatterns": ["^go\\.mod$"]
 }
