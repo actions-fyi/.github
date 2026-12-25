@@ -3,5 +3,10 @@
   "description": "Run the package's typecheck, lint, format, build and test scripts on pushes to the default branch.",
   "iconName": "octicon package",
   "categories": ["Continuous integration", "JavaScript", "TypeScript"],
-  "filePatterns": ["^package\\.json$"]
+  "filePatterns": ["^package\\.json$"],
+  "conditions": {
+    "repository_property": {
+      "include": [{ "name": "language", "source": "system", "property_values": ["TypeScript"] }]
+    }
+  }
 }
