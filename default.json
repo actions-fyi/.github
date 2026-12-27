@@ -71,13 +71,22 @@
       "allowedVersions": "!/-(alpha|beta|rc|pre|preview)[.\\d]*$/"
     },
     {
-      "description": "The go directive is the module's minimum Go version for its users: offer raising it, which Renovate otherwise never does, but only when approved on the Dependency Dashboard. Its own branch, so the toolchain directive, which shares the depName go, still updates and merges as usual",
+      "description": "The go directive is the module's minimum Go version for its users: offer raising it, which Renovate otherwise never does, but only when approved on the Dependency Dashboard. Patch releases are offered apart from minor ones: Renovate otherwise offers only the newest version, so a pending minor release would hide them. Its own branches, so the toolchain directive, which shares the depName go, still updates and merges as usual",
       "matchManagers": ["gomod"],
       "matchDepTypes": ["golang"],
       "rangeStrategy": "bump",
+      "separateMinorPatch": true,
       "dependencyDashboardApproval": true,
-      "branchTopic": "go-directive",
+      "branchTopic": "go-directive{{#if isPatch}}-patch{{/if}}",
       "commitMessageTopic": "go directive"
+    },
+    {
+      "description": "A go directive that names a patch release, such as 1.26.9, gets newer patch releases without approval: setup-go builds with exactly that version, so it misses their security fixes otherwise. One without, such as 1.26, follows patch releases by itself and still needs approval",
+      "matchManagers": ["gomod"],
+      "matchDepTypes": ["golang"],
+      "matchUpdateTypes": ["patch"],
+      "matchCurrentValue": "/^\\d+\\.\\d+\\.\\d+$/",
+      "dependencyDashboardApproval": false
     },
     {
       "description": "zizmor-action only installs the zizmor versions it ships a lock for, so update both together",
