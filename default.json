@@ -11,7 +11,10 @@
     "github>actions-fyi/.github:gomod-tidy"
   ],
   "labels": ["dependencies", "maintenance"],
-  "gitIgnoredAuthors": ["157150467+octo-sts[bot]@users.noreply.github.com"],
+  "gitIgnoredAuthors": [
+    "157150467+octo-sts[bot]@users.noreply.github.com",
+    "374249195+actions-lock[bot]@users.noreply.github.com"
+  ],
   "customManagers": [
     {
       "customType": "regex",
