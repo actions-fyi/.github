@@ -1,0 +1,15 @@
+# The workflows this repository used to distribute and withdrew. The sync deletes the copy of each
+# from the repositories that still have one: deleting a workflow here alone leaves the copies
+# running. _workflow-sync.yml of actions-fyi/sync-workflows reads this file from main.
+#
+# To retire a workflow, delete it from .github/workflows or workflow-templates and add its file name
+# here, one per line. A name that is still in either directory is kept, so the order doesn't matter.
+# A repository keeps its copy by naming it in its WORKFLOW_SYNC_EXCLUDE variable.
+
+# The Actions Lock app checks and fixes the lockfile, so the shared workflows these two call are gone.
+actions-lock-explain.yml
+actions-lock-push.yml
+
+# The dispatch is a job of workflow-sync.yml now. As a workflow of its own it was copied to every
+# repository, where it can't get its token and fails.
+workflow-sync-dispatch.yml
