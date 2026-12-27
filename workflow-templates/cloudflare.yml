@@ -16,8 +16,8 @@ on:
 permissions: {}
 
 jobs:
-  wrangler:
-    name: Wrangler
+  cloudflare:
+    name: Cloudflare
     # What the jobs of _cloudflare.yml declare; a called job can't get more.
     permissions:
       contents: read # Read cloudflare.config.ts and check the repository out
