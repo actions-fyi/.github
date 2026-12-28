@@ -1,0 +1,7 @@
+{
+  "name": "Cloudflare Live Test",
+  "description": "In the merge queue: deploy the queued commit to a test Worker on Cloudflare and run the repository's live test against it, before the change is merged.",
+  "iconName": "octicon cloud",
+  "categories": ["Deployment", "JavaScript", "TypeScript"],
+  "filePatterns": ["^cloudflare\\.config\\.ts$"]
+}
