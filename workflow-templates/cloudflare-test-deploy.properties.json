@@ -1,0 +1,7 @@
+{
+  "name": "Cloudflare Test Deployment",
+  "description": "In the merge queue: build the queued commit and deploy it to a test Worker on Cloudflare, before the change is merged.",
+  "iconName": "octicon cloud",
+  "categories": ["Deployment", "JavaScript", "TypeScript"],
+  "filePatterns": ["^cloudflare\\.config\\.ts$"]
+}

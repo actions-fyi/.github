@@ -1,0 +1,106 @@
+name: Test Deployment
+# A workflow template of actions-fyi/.github: a repository with a cloudflare.config.ts and a merge
+# queue adds it from Actions > New workflow. In the merge queue it builds the queued commit, deploys
+# it to a test Worker, and waits until that version answers. So a change that doesn't start on
+# Cloudflare isn't merged, and with that isn't deployed. The build lives in _typescript.yml and the
+# deployment in _cloudflare-test-deploy.yml, both of actions-fyi/shared-workflows; see there.
+#
+# It doesn't test what the Worker does, because that differs in each repository. A repository with
+# such a test copies this file under another name, so that the workflow sync leaves it alone, and
+# adds its test as a job after Deploy. live-test.yml of actions-fyi/actions-lock-app is an
+# example.
+#
+# The job Test Deployment is the required check. A required check also has to pass on the pull
+# request before it can enter the queue. Nothing is deployed there, so it passes right away. In the
+# queue, the same job records a deployment to the environment live-test.
+#
+# The repository needs:
+# - In cloudflare.config.ts, a mode live-test that names the Worker <repository>-test and gives it
+#   its own address, queues and other resources, and a version metadata binding, whose ID the Worker
+#   returns at /version.
+# - In package.json, a script build:live-test that runs cf build --mode live-test.
+# - The test Worker, deployed once with its secrets. The workflow only replaces its code.
+# - An environment live-test that admits only gh-readonly-queue/main/* and has no reviewers, with
+#   the variables LIVE_TEST_DOMAIN, the test Worker's domain without https://, and OPENBAO_ADDRESS,
+#   and the secret CLOUDFLARE_ACCOUNT_ID.
+# - In OpenBao, the role and the secret test-deploy-<repository>-test, and a token in it that may
+#   edit only the test Worker.
+# The org's secrets CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET, the Cloudflare Access service
+# token in front of OpenBao, are passed for the last.
+#
+# In a merge queue, this file and all of the repository come from the queued commit. So only the
+# shared workflow, at its immutable tag, gets to see the Cloudflare token.
+on:
+  pull_request:
+  merge_group:
+
+permissions: {}
+
+# There's one test Worker, so one run at a time uses it, and the others wait for their turn. A pull
+# request's run doesn't use it and never waits.
+concurrency:
+  group: test-deployment-${{ github.event_name == 'merge_group' && 'queue' || github.run_id }}
+  queue: max
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build
+    if: github.event_name == 'merge_group'
+    # What the jobs of _typescript.yml declare; a called job can't get more. It runs the queued code,
+    # so it gets no secrets.
+    permissions:
+      contents: read # Read package.json and the lockfile, and check the repository out
+      # Unused in a merge queue, but _typescript.yml declares it for the API level of pull requests.
+      pull-requests: read # Read the pull request's title for its API level
+    uses: actions-fyi/shared-workflows/.github/workflows/_typescript.yml@v17.3.0
+    with:
+      scripts: build:live-test
+      artifact-path: .cloudflare/output/v1/workers/default
+      artifact-name: live-test-build
+
+  deploy:
+    name: Deploy
+    needs: build
+    # What the job of _cloudflare-test-deploy.yml declares; a called job can't get more.
+    permissions:
+      id-token: write # Log in to OpenBao for a token that may only edit the test Worker
+    uses: actions-fyi/shared-workflows/.github/workflows/_cloudflare-test-deploy.yml@v17.3.0
+    with:
+      worker: ${{ github.event.repository.name }}-test
+      artifact: live-test-build
+      environment: live-test
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }} # From the environment
+      CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+      CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+
+  result:
+    name: Test Deployment
+    needs: [build, deploy]
+    # Also when a job before it failed: GitHub counts a skipped required check as passed.
+    if: always()
+    runs-on: ${{ github.event.repository.private && 'bp-ubuntu-latest-x64-1x' || 'ubuntu-24.04-firewall' }}
+    timeout-minutes: 5
+    # Records the deployment in the merge queue, with this job's result. On a pull request, nothing
+    # is deployed, so there's no environment and no record.
+    environment:
+      name: ${{ github.event_name == 'merge_group' && 'live-test' || '' }}
+      url: ${{ vars.LIVE_TEST_DOMAIN && format('https://{0}', vars.LIVE_TEST_DOMAIN) || '' }}
+    permissions:
+      contents: read # Let the egress firewall read its policy
+    steps:
+      - name: Check Result
+        env:
+          EVENT: ${{ github.event_name }}
+          RESULT: ${{ needs.deploy.result }}
+        run: |
+          if [[ "$EVENT" != merge_group ]]; then
+            echo "::notice::The test deployment runs in the merge queue."
+          elif [[ "$RESULT" != success ]]; then
+            echo "::error::The test deployment failed. The jobs before this one say why."
+            exit 1
+          fi
