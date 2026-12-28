@@ -44,35 +44,9 @@ defaults:
     shell: bash
 
 jobs:
-  settings:
-    name: Settings
-    if: github.event_name == 'merge_group'
-    # A private or internal repository runs this on BuildPulse's runner.
-    runs-on: ${{ github.event.repository.private && 'bp-ubuntu-latest-x64-1x' || 'ubuntu-24.04-firewall' }}
-    timeout-minutes: 5
-    environment:
-      name: live-test
-      deployment: false # The job Live Test records it
-    permissions:
-      contents: read # Let the egress firewall read its policy
-    outputs:
-      url: ${{ steps.settings.outputs.url }}
-    steps:
-      # A calling job can't use an environment, so this job reads the variable for it.
-      - name: Read Settings
-        id: settings
-        env:
-          LIVE_TEST_DOMAIN: ${{ vars.LIVE_TEST_DOMAIN }}
-        run: |
-          if [[ ! "$LIVE_TEST_DOMAIN" =~ ^[a-z0-9.-]+$ ]]; then
-            echo "::error::The variable LIVE_TEST_DOMAIN of the environment live-test is missing or isn't a domain."
-            exit 1
-          fi
-          echo "url=https://$LIVE_TEST_DOMAIN" >> "$GITHUB_OUTPUT"
-
   build:
     name: Build
-    needs: settings
+    if: github.event_name == 'merge_group'
     # Runs the queued code and its dependencies, so it has no credentials.
     runs-on: ${{ github.event.repository.private && 'bp-ubuntu-latest-x64-1x' || 'ubuntu-24.04-firewall' }}
     timeout-minutes: 10
@@ -108,15 +82,14 @@ jobs:
 
   deploy:
     name: Deploy
-    needs: [settings, build]
+    needs: build
     # What the job of _cloudflare-test-deploy.yml declares; a called job can't get more.
     permissions:
       id-token: write # Log in to OpenBao for a token that may only edit the test Worker
-    uses: actions-fyi/shared-workflows/.github/workflows/_cloudflare-test-deploy.yml@v17.1.0
+    uses: actions-fyi/shared-workflows/.github/workflows/_cloudflare-test-deploy.yml@v17.2.0
     with:
       worker: ${{ github.event.repository.name }}-test
       artifact: live-test-build
-      version-url: ${{ needs.settings.outputs.url }}/version
       environment: live-test
     secrets:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }} # From the environment
@@ -125,11 +98,14 @@ jobs:
 
   test:
     name: Test
-    needs: [settings, deploy]
+    needs: deploy
     # Not the firewall runner: its policy is the same in every repository and can't name the test
     # Worker's domain.
     runs-on: ${{ github.event.repository.private && 'bp-ubuntu-latest-x64-1x' || 'ubuntu-26.04' }}
     timeout-minutes: 30
+    environment:
+      name: live-test
+      deployment: false # The job Live Test records it
     permissions:
       contents: read # Check the repository out
     steps:
@@ -148,12 +124,12 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Test
         env:
-          LIVE_TEST_URL: ${{ needs.settings.outputs.url }}
+          LIVE_TEST_URL: https://${{ vars.LIVE_TEST_DOMAIN }}
         run: pnpm run live-test
 
   result:
     name: Live Test
-    needs: [settings, build, deploy, test]
+    needs: [build, deploy, test]
     # Also when a job before it failed: GitHub counts a skipped required check as passed.
     if: always()
     runs-on: ${{ github.event.repository.private && 'bp-ubuntu-latest-x64-1x' || 'ubuntu-24.04-firewall' }}
@@ -162,7 +138,7 @@ jobs:
     # is deployed, so there's no environment and no record.
     environment:
       name: ${{ github.event_name == 'merge_group' && 'live-test' || '' }}
-      url: ${{ needs.settings.outputs.url }}
+      url: ${{ vars.LIVE_TEST_DOMAIN && format('https://{0}', vars.LIVE_TEST_DOMAIN) || '' }}
     permissions:
       contents: read # Let the egress firewall read its policy
     steps:
