@@ -112,7 +112,7 @@ jobs:
     # What the job of _cloudflare-test-deploy.yml declares; a called job can't get more.
     permissions:
       id-token: write # Log in to OpenBao for a token that may only edit the test Worker
-    uses: actions-fyi/shared-workflows/.github/workflows/_cloudflare-test-deploy.yml@v17.1.0
+    uses: actions-fyi/shared-workflows/.github/workflows/_cloudflare-test-deploy.yml@v17.2.0
     with:
       worker: ${{ github.event.repository.name }}-test
       artifact: live-test-build
