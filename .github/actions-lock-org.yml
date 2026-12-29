@@ -1,0 +1,10 @@
+# What the app Actions Lock does in the repositories of this organization. Docs:
+# https://github.com/actions-fyi/actions-lock-app#settings-for-a-whole-organization
+rules:
+  - settings:
+      required: true
+  # Private repositories only take part if their property setup is on.
+  - match: visibility:private props.setup:false
+    settings:
+      mode: off
+      required: false
