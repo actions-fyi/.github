@@ -4,10 +4,7 @@ rules:
   - settings:
       required: true
   # Private repositories only take part if their property setup is on.
-  - match:
-      visibility: private
-      properties:
-        setup: false
+  - match: visibility:private props.setup:false
     settings:
       mode: off
       required: false
