@@ -56,7 +56,7 @@ jobs:
       contents: read # Read package.json and the lockfile, and check the repository out
       # Unused in a merge queue, but _typescript.yml declares it for the API level of pull requests.
       pull-requests: read # Read the pull request's title for its API level
-    uses: actions-fyi/shared-workflows/.github/workflows/_typescript.yml@v17.3.0
+    uses: actions-fyi/shared-workflows/.github/workflows/_typescript.yml@v18.0.0
     with:
       scripts: build:live-test
       artifact-path: .cloudflare/output/v1/workers/default
@@ -68,7 +68,7 @@ jobs:
     # What the job of _cloudflare-test-deploy.yml declares; a called job can't get more.
     permissions:
       id-token: write # Log in to OpenBao for a token that may only edit the test Worker
-    uses: actions-fyi/shared-workflows/.github/workflows/_cloudflare-test-deploy.yml@v17.3.0
+    uses: actions-fyi/shared-workflows/.github/workflows/_cloudflare-test-deploy.yml@v18.0.0
     with:
       worker: ${{ github.event.repository.name }}-test
       artifact: live-test-build
