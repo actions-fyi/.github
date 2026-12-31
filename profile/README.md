@@ -1,6 +1,6 @@
 **Repository maintenance and security, made accessible for small developers.**
 
-Large organizations have teams for locked dependencies, guarded automation and signed releases. These projects package the same practices so that a solo maintainer can adopt them, including the infrastructure to run them at home.
+Tools that make repository maintenance and security accessible to small developers.
 
 ## Workflows you can trust
 
